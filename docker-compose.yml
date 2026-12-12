@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kyiviunisport}
+      POSTGRES_USER: ${POSTGRES_USER:-kyiviunisport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kyiviunisport}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kyiviunisport}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-kyiviunisport}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-kyiviunisport}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-kyiviunisport}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-dev-only-secret-change-me-dev-only-secret-change-me}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

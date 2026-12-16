@@ -1,0 +1,995 @@
+{
+  "info": {
+    "name": "KyivUniSport API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Вхід організатора",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@kyivunisport.local\",\n  \"password\": \"admin12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('adminToken', pm.response.json().token);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('JSON містить токен і роль', () => { const j = pm.response.json(); pm.expect(j.token).to.be.a('string'); pm.expect(j.role).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Створити тренера",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"coach@test.local\",\n  \"password\": \"password123\",\n  \"role\": \"COACH\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Створити суддю",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"referee@test.local\",\n  \"password\": \"password123\",\n  \"role\": \"REFEREE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Вхід тренера",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"coach@test.local\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('coachToken', pm.response.json().token);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('JSON містить токен і роль', () => { const j = pm.response.json(); pm.expect(j.token).to.be.a('string'); pm.expect(j.role).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Вхід судді",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"referee@test.local\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('refereeToken', pm.response.json().token);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('JSON містить токен і роль', () => { const j = pm.response.json(); pm.expect(j.token).to.be.a('string'); pm.expect(j.role).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Створити турнір",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tournaments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tournaments"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Універсіада 2027\",\n  \"sport\": \"Волейбол\",\n  \"startDate\": \"2027-03-01\",\n  \"endDate\": \"2027-03-31\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('tournamentId', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Турнір має ідентифікатор і назву', () => { const j = pm.response.json(); pm.expect(j.id).to.be.a('number'); pm.expect(j.name).to.eql('Універсіада 2027'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Створити зал",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/venues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "venues"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Спорткомплекс КПІ\",\n  \"address\": \"Київ\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('venueId', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Створити команду A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/teams",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "teams"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Збірна КПІ\",\n  \"university\": \"КПІ ім. Ігоря Сікорського\",\n  \"coachName\": \"Тренер\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('teamA', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Створити команду B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/teams",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "teams"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Збірна КНУ\",\n  \"university\": \"КНУ ім. Тараса Шевченка\",\n  \"coachName\": \"Тренер\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('teamB', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Додати гравця в команду A (повторіть 8 разів, змінюючи shirtNumber)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/teams/{{teamA}}/players",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "teams",
+            "{{teamA}}",
+            "players"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Гравець 1\",\n  \"faculty\": \"ФІОТ\",\n  \"studentCardNo\": \"KB-0001\",\n  \"shirtNumber\": 1,\n  \"playingPosition\": \"Нападник\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('playerId', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Завантажити медичну довідку гравця",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/players/{{playerId}}/documents",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "players",
+            "{{playerId}}",
+            "documents"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "medicalCertificate",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Підтвердити медичний допуск",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/players/{{playerId}}/medical-clearance",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "players",
+            "{{playerId}}",
+            "medical-clearance"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Створити заявку",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/applications",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "applications"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{teamA}}\",\n  \"tournamentId\": \"{{tournamentId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('applicationId', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Подати заявку (потрібно 8–16 гравців)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/applications/{{applicationId}}/submit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "applications",
+            "{{applicationId}}",
+            "submit"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{coachToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Схвалити заявку",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/applications/{{applicationId}}/approve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "applications",
+            "{{applicationId}}",
+            "approve"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Призначити матч",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/matches",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "matches"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"stage\": \"GROUP\",\n  \"homeTeamId\": \"{{teamA}}\",\n  \"awayTeamId\": \"{{teamB}}\",\n  \"venueId\": \"{{venueId}}\",\n  \"startsAt\": \"2027-03-10T10:00:00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('matchId', pm.response.json().id);",
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Внести партію",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/matches/{{matchId}}/sets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "matches",
+            "{{matchId}}",
+            "sets"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{refereeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"homePoints\": 25,\n  \"awayPoints\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Статус матчу PROTOCOL_DRAFT', () => pm.expect(pm.response.json().status).to.eql('PROTOCOL_DRAFT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Затвердити протокол",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/matches/{{matchId}}/protocol/approve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "matches",
+            "{{matchId}}",
+            "protocol",
+            "approve"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{refereeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Протокол заблоковано (LOCKED)', () => pm.expect(pm.response.json().status).to.eql('LOCKED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Виправити протокол (CON-03, лише організатор)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/matches/{{matchId}}/protocol/correct",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "matches",
+            "{{matchId}}",
+            "protocol",
+            "correct"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Помилка секретаря\",\n  \"sets\": [\n    {\n      \"homePoints\": 20,\n      \"awayPoints\": 25\n    },\n    {\n      \"homePoints\": 21,\n      \"awayPoints\": 25\n    },\n    {\n      \"homePoints\": 18,\n      \"awayPoints\": 25\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Протокол заблоковано (LOCKED)', () => pm.expect(pm.response.json().status).to.eql('LOCKED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20. Публічна таблиця (без токена)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/standings/{{tournamentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "standings",
+            "{{tournamentId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Таблиця — масив із командами й очками', () => { const j = pm.response.json(); pm.expect(j).to.be.an('array'); if (j.length) { pm.expect(j[0]).to.have.property('teamName'); pm.expect(j[0]).to.have.property('points'); } });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21. Публічний розклад з фільтрами",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/matches?tournamentId={{tournamentId}}&stage=GROUP",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "matches?tournamentId={{tournamentId}}&stage=GROUP"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Розклад — масив', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22. PDF таблиці",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/reports/standings/{{tournamentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "reports",
+            "standings",
+            "{{tournamentId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус успішний (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Час відповіді менший за 1000 мс', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Відповідь — PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost"
+    }
+  ]
+}

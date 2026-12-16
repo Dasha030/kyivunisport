@@ -4,12 +4,14 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "standing_row",
-       uniqueConstraints = @UniqueConstraint(columnNames = {"tournamentId", "teamId"}))
+       uniqueConstraints = @UniqueConstraint(columnNames = {"tournament_id", "team_id"}))
 public class StandingRow {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "tournament_id", nullable = false)
     private Long tournamentId;
+    @Column(name = "team_id", nullable = false)
     private Long teamId;
     private int played;
     private int wins;
@@ -31,6 +33,10 @@ public class StandingRow {
         setsWon += setsFor;
         setsLost += setsAgainst;
         points += pointsEarned;
+    }
+
+    public void reset() {
+        played = 0; wins = 0; losses = 0; setsWon = 0; setsLost = 0; points = 0;
     }
 
     public int setDifference() { return setsWon - setsLost; }

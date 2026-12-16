@@ -19,7 +19,9 @@ public class Player {
     private String studentCardNo;
     /** Ігровий номер 1–99. */
     private int shirtNumber;
-    private String position;
+    private String playingPosition;
+    private String studentCardScan;
+    private String medicalCertificate;
     private boolean medicalCleared;
 
     protected Player() {}
@@ -34,9 +36,31 @@ public class Player {
         this.shirtNumber = shirtNumber;
     }
 
+    public void describe(String faculty, String playingPosition) {
+        this.faculty = faculty;
+        this.playingPosition = playingPosition;
+    }
+
+    public void attachStudentCardScan(String path) { this.studentCardScan = path; }
+
+    public void attachMedicalCertificate(String path) { this.medicalCertificate = path; }
+
+    /** Допуск організатора: можливий лише за наявності завантаженої довідки. */
+    public void confirmMedicalClearance() {
+        if (medicalCertificate == null) {
+            throw new IllegalStateException("Медичну довідку не завантажено");
+        }
+        this.medicalCleared = true;
+    }
+
     public Long getId() { return id; }
     public Team getTeam() { return team; }
     public String getFullName() { return fullName; }
+    public String getFaculty() { return faculty; }
+    public String getStudentCardNo() { return studentCardNo; }
     public int getShirtNumber() { return shirtNumber; }
+    public String getPlayingPosition() { return playingPosition; }
+    public String getStudentCardScan() { return studentCardScan; }
+    public String getMedicalCertificate() { return medicalCertificate; }
     public boolean isMedicalCleared() { return medicalCleared; }
 }

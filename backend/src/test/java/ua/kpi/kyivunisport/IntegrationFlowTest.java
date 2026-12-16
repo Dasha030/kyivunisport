@@ -82,13 +82,15 @@ class IntegrationFlowTest {
         // CON-03: після затвердження редагування заблоковане
         assertThatThrownBy(() -> protocol.recordSet(match.id(), 25, 10)).isInstanceOf(IllegalStateException.class);
 
+        long auditBefore = audit.count();
+
         // CON-03: виправлення організатором → 0:3, таблиця й кеш оновлюються, запис в аудиті
         protocol.correct(match.id(), "admin@kyivunisport.local", "Помилка секретаря",
                 List.of(new SetRequest(20, 25), new SetRequest(21, 25), new SetRequest(18, 25)));
         List<StandingRowDto> corrected = standings.table(tournament.id());
         assertThat(corrected.get(0).teamName()).isEqualTo("КНУ");
         assertThat(corrected.get(0).points()).isEqualTo(3);
-        assertThat(audit.count()).isEqualTo(1);
+        assertThat(audit.count()).isEqualTo(auditBefore + 1);
 
         // FR-10: PDF
         byte[] pdf = reports.standingsPdf(tournament.id());

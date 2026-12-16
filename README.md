@@ -5,14 +5,23 @@
 
 Документи попередніх лабораторних: специфікація вимог (ЛР1), архітектура (ЛР2), план у Jira (ЛР3).
 
+## Можливості
+
+- Вхід за e-mail і паролем, ролі: організатор, тренер, суддя, гравець; гості мають публічний доступ.
+- Турніри, команди, картки гравців із завантаженням сканів, заявки з модерацією (мандатна комісія).
+- Розклад матчів із перевіркою зайнятості залу, публічні фільтри за турніром, стадією, університетом, датами.
+- Електронний протокол за партіями, автоматичний перерахунок таблиці, блокування протоколу.
+- Виправлення затвердженого протоколу лише організатором із записом у журнал аудиту.
+- PDF-документи: заявка команди, протокол матчу, турнірна таблиця.
+
 ## Технології
 
 | Шар | Стек |
 |---|---|
-| Backend | Java 21, Spring Boot 3 (Web, Security, Data JPA), JWT |
-| Frontend | TypeScript, React 19, Vite, Tailwind CSS, Axios |
-| БД | PostgreSQL 16 |
-| Інфраструктура | Docker, Docker Compose, Nginx, GitHub Actions |
+| Backend | Java 21, Spring Boot 3.3 (Web, Security, Data JPA, Cache, Actuator), JWT (jjwt), OpenPDF, Caffeine |
+| Frontend | TypeScript, React 19, Vite, Tailwind CSS 3, Axios |
+| БД | PostgreSQL 16 (у тестах H2) |
+| Інфраструктура | Docker, Docker Compose, Nginx, GitHub Actions, Dependabot |
 
 ## Структура репозиторію
 
@@ -22,59 +31,127 @@ kyivunisport/
 │   ├── src/main/java/ua/kpi/kyivunisport/
 │   │   ├── auth/  tournament/  registration/  match/
 │   │   ├── scheduling/  protocol/  standings/  reporting/  audit/
-│   │   └── common/                # безпека, обробка помилок
-│   ├── src/main/resources/application.yml
-│   └── src/test/java/...          # модульні тести
-├── frontend/                      # React SPA
-│   └── src/ (api/, pages/, types.ts)
-├── docs/                          # ARCHITECTURE.md, CONTRIBUTING.md
-├── .github/workflows/ci.yml       # збірка і тести на кожен PR
+│   │   └── common/                # безпека, кеш, обробка помилок
+│   ├── src/main/resources/        # application.yml, шрифти для PDF
+│   └── src/test/                  # модульні й інтеграційний тести
+├── frontend/                      # React SPA (pages/, api/)
+├── docs/                          # ARCHITECTURE.md, CONTRIBUTING.md, postman/, load/
+├── scripts/e2e-smoke.sh           # наскрізний сценарій проти запущеної системи
+├── .github/                       # CI (ci.yml) та Dependabot
 ├── docker-compose.yml
 └── README.md
 ```
 
-Опис модулів та застосування принципів SOLID: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Правила роботи з гілками й код-рев'ю: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
-
-## Запуск
+## Запуск інтегрованої системи
 
 ### Усе разом (Docker Compose)
 ```bash
-cp .env.example .env      # за потреби змініть паролі
+cp .env.example .env      # змініть паролі та APP_JWT_SECRET
 docker compose up --build
 ```
-Застосунок: http://localhost, перевірка бекенду: http://localhost/api/public/tournaments.
+- Застосунок: http://localhost
+- Перший користувач: `admin@kyivunisport.local`, пароль із `APP_ADMIN_PASSWORD` (за замовчуванням `admin12345`, **змініть**).
+- Стан бекенду перевіряє healthcheck контейнера (`/actuator/health` усередині мережі Docker).
+
+Контейнери: `db` (PostgreSQL), `backend` (Spring Boot), `web` (Nginx зі збіркою React і проксі `/api`),
+`backup` (щоденний `pg_dump`). Томи: `pgdata`, `uploads`, папка `./backups`.
 
 ### Локальна розробка
 ```bash
-# 1) база даних
-docker compose up db -d
-
-# 2) бекенд (порт 8080), потрібен JDK 21 і Maven
-cd backend && mvn spring-boot:run
-
-# 3) фронтенд (порт 5173, /api проксіюється на 8080), потрібен Node.js 20
-cd frontend && npm install && npm run dev
+docker compose up db -d                   # 1) база даних (порт 5432 треба відкрити або змінити URL)
+cd backend && mvn spring-boot:run         # 2) бекенд на :8080 (JDK 21, Maven)
+cd frontend && npm install && npm run dev # 3) фронтенд на :5173, /api проксіюється на :8080 (Node 20)
 ```
 
-### Тести
-```bash
-cd backend && mvn test          # модульні тести бізнес-логіки
-cd frontend && npm run build    # перевірка типів TypeScript і збірка
-```
+## Керування залежностями
+
+- **Backend:** версії бібліотек Spring, Hibernate, Caffeine, H2 задає `spring-boot-starter-parent 3.3.5`
+  (єдина узгоджена збірка). Явно зафіксовано лише `jjwt` (0.12.6) і `openpdf` (1.3.43) у `pom.xml`.
+- **Frontend:** діапазони версій у `package.json`, точні версії зафіксовано в `package-lock.json`;
+  CI використовує `npm ci`, тому збірка відтворювана.
+- **Docker:** базові образи прив'язані до мажорних версій (`postgres:16`, `eclipse-temurin:21`, `node:20`, `nginx:1.27`).
+- **Оновлення:** `.github/dependabot.yml` щотижня створює PR для Maven, npm, Docker і GitHub Actions.
+
+## Тестування
+
+Докладно: [docs/TESTING.md](docs/TESTING.md).
+
+| Рівень | Що перевіряє | Команда |
+|---|---|---|
+| Модульні (JUnit 5, Mockito) | правила очок, стани заявки, JWT, фільтр безпеки, сховище файлів, розрахунок таблиці | `cd backend && mvn test` |
+| Компонентні (Spring Boot + MockMvc + H2) | HTTP-коди, формат JSON, ролі (401/403/409/422), протокол, PDF | `cd backend && mvn verify` |
+| Інтеграційний | наскрізний сценарій модулів на реальному контексті Spring | `cd backend && mvn verify` |
+| Покриття бекенду | JaCoCo: `backend/target/site/jacoco/index.html` | `cd backend && mvn verify` |
+| Тести фронтенду (Vitest) | API-клієнт, сторінки, розмежування ролей у меню; покриття у `frontend/coverage` | `cd frontend && npm run test:coverage` |
+| Системний (HTTP) | той самий сценарій через REST на запущеному стенді | `bash scripts/e2e-smoke.sh` (curl, jq) |
+| Postman | запити з автоматичними перевірками статусу й JSON | `docs/postman/KyivUniSport.postman_collection.json` |
+| Навантажувальний (k6) | NFR-01: 500 користувачів, p95 ≤ 250 мс | `k6 run docs/load/standings.js` |
+
+CI (`.github/workflows/ci.yml`) на кожен push і PR виконує `mvn verify`, `npm run build` і `npm run test:coverage`
+та зберігає звіти покриття як артефакти.
+
+## Огляд API
+
+| Метод і шлях | Роль | Призначення |
+|---|---|---|
+| `POST /api/auth/login` | публічно | вхід, повертає JWT |
+| `POST /api/users` | ADMIN | створити користувача з роллю |
+| `GET /api/public/tournaments`, `POST /api/tournaments` | публічно / ADMIN | турніри (FR-02) |
+| `GET/POST /api/public/venues`, `POST /api/venues` | публічно / ADMIN | довідник залів |
+| `POST /api/teams`, `POST /api/teams/{id}/players` | COACH | команди й картки гравців (FR-03, FR-04) |
+| `POST /api/players/{id}/documents` | COACH | завантаження скану квитка й медичної довідки |
+| `POST /api/players/{id}/medical-clearance` | ADMIN | підтвердження медичного допуску |
+| `POST /api/applications`, `/{id}/submit` | COACH | створення й подання заявки (FR-03) |
+| `POST /api/applications/{id}/approve`, `/return` | ADMIN | модерація заявки (FR-05) |
+| `POST /api/matches` | ADMIN | призначити матч із перевіркою залу (FR-06) |
+| `GET /api/public/matches?tournamentId&stage&university&from&to` | публічно | розклад із фільтрами (FR-09) |
+| `POST /api/matches/{id}/sets`, `/protocol/approve` | REFEREE | протокол (FR-07) |
+| `POST /api/matches/{id}/protocol/correct` | ADMIN | виправлення протоколу з аудитом (CON-03) |
+| `GET /api/public/standings/{tournamentId}` | публічно | турнірна таблиця (FR-08) |
+| `GET /api/public/reports/standings/{id}`, `/api/reports/matches/{id}`, `/api/reports/applications/{id}` | публічно / авторизовані | PDF (FR-10) |
+
+## Виконання вимог
+
+### Функціональні
+
+| Вимога | Реалізація | Перевірка |
+|---|---|---|
+| FR-01 Автентифікація | `auth`: BCrypt, JWT, `JwtAuthenticationFilter`, ролі | smoke-скрипт, Postman |
+| FR-02 Турніри | `tournament`, регламент очок через `ScoringPolicy` | інтеграційний тест |
+| FR-03 Заявка команди | `registration`: 8–16 гравців, стани заявки | `TeamApplicationTest`, інтеграційний тест |
+| FR-04 Картка студента | `Player`, скани, медичний допуск, номер 1–99 | інтеграційний тест, smoke |
+| FR-05 Модерація заявок | схвалення (лише з меддопуском усіх гравців) або повернення з коментарем | інтеграційний тест |
+| FR-06 Розклад | `scheduling`: перевірка зайнятості залу, лише допущені команди | `ScheduleConflictCheckerTest`, інтеграційний тест |
+| FR-07 Протокол | `protocol`: партії, затвердження | інтеграційний тест |
+| FR-08 Таблиця | `standings`: перерахунок із усіх затверджених матчів | `VolleyballScoringPolicyTest`, інтеграційний тест |
+| FR-09 Фільтри | розклад за турніром, стадією, університетом, датами; окремої «групи» немає | інтеграційний тест |
+| FR-10 PDF | `reporting`: заявка, протокол, таблиця (кирилиця, шрифт вбудовано) | інтеграційний тест (заголовок `%PDF`) |
+
+### Нефункціональні та обмеження
+
+| Вимога | Що зроблено | Статус перевірки |
+|---|---|---|
+| NFR-01 ≤ 250 мс, 500 користувачів | кеш Caffeine для таблиці з інвалідацією після коміту, стиснення відповідей | сценарій k6 готовий, вимірювання на стенді не проводились |
+| NFR-02 ≤ 2 с на 4G | gzip і довге кешування статики в Nginx, production-збірка Vite | вимірювання не проводились |
+| NFR-03 uptime ≥ 99,8% | `restart: unless-stopped`, healthcheck БД і бекенду, `/actuator/health` | довгострокове спостереження не проводилось |
+| NFR-04 безпека | BCrypt, JWT, `@PreAuthorize`, публічні DTO без номерів квитків і медданих; HTTPS/TLS 1.3 — шаблон конфігурації Nginx | TLS потребує сертифіката й вмикається на production |
+| NFR-05 адаптивність | Tailwind, mobile-first сторінка протоколу | ручна перевірка в браузерах не проводилась |
+| NFR-06 цілісність і бекапи | транзакції, сервіс `backup` щодня о 03:00, 30 днів | перевірте розклад у `docker compose logs backup` |
+| CON-01 SPA + REST | React SPA + Spring REST API | — |
+| CON-02 українська мова | інтерфейс, повідомлення про помилки, PDF | — |
+| CON-03 блокування протоколу | `Match.lock()`, виправлення лише `ADMIN` через `/protocol/correct` + `AuditService` | інтеграційний тест |
 
 ## Команда та ролі
 
-| Учасник | Роль | Зона відповідальності в коді |
+| Учасник | Роль | Зона відповідальності |
 |---|---|---|
-| Тетерук Дарія | Team Lead / бізнес-аналітик | вимоги, беклог, документація (`docs/`), огляди PR |
-| Студент 1 | Backend-розробник, архітектор БД | `backend/`: `auth`, `tournament`, `registration`, `standings`, `protocol` |
-| Студент 2 | Frontend-розробник (UI/UX) | `frontend/`: сторінки, компоненти, макети |
-| Студент 3 | QA-інженер / системний аналітик | `src/test`, CI (`.github/`), тест-кейси |
+| Тетерук Дарія | Team Lead / бізнес-аналітик | вимоги, беклог, документація, огляди PR |
+| Студент 1 | Backend-розробник, архітектор БД | `backend/`: модулі домену, безпека, база даних |
+| Студент 2 | Frontend-розробник (UI/UX) | `frontend/`: сторінки, макети |
+| Студент 3 | QA-інженер / системний аналітик | тести, CI, `scripts/`, `docs/load` |
 
 > Замініть «Студент 1/2/3» на імена учасників і додайте посилання на їхні GitHub-профілі.
 
-## Статус
-Закладено базову структуру: доменна модель, шари модулів, ключова бізнес-логіка з покриттям тестами
-(правила очок, життєвий цикл заявки, перевірка конфліктів розкладу, блокування протоколу).
-Решта функціональності розплановано в Jira за спринтами.
+## Відомі обмеження
+Див. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): немає сутності «група», не перевіряється належність команди тренеру,
+схема БД керується Hibernate замість міграцій Flyway.

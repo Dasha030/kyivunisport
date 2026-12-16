@@ -20,6 +20,12 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B verify
+      - name: Звіт покриття JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/target/site/jacoco
 
   frontend:
     runs-on: ubuntu-latest
@@ -35,3 +41,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npm run test:coverage
+      - name: Звіт покриття Vitest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage

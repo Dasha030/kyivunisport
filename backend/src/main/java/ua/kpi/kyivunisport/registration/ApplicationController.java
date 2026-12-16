@@ -1,37 +1,46 @@
 package ua.kpi.kyivunisport.registration;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import ua.kpi.kyivunisport.registration.RegistrationDtos.ApplicationDto;
+import ua.kpi.kyivunisport.registration.RegistrationDtos.CreateApplicationRequest;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/applications")
-@Validated
 public class ApplicationController {
     public record ReturnRequest(@NotBlank String comment) {}
-    public record StatusResponse(ApplicationStatus status) {}
 
     private final ApplicationService service;
 
     public ApplicationController(ApplicationService service) { this.service = service; }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('COACH')")
+    public ApplicationDto create(@Valid @RequestBody CreateApplicationRequest request) {
+        return service.create(request);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ApplicationDto> list() { return service.list(); }
+
     @PostMapping("/{id}/submit")
     @PreAuthorize("hasRole('COACH')")
-    public StatusResponse submit(@PathVariable Long id) {
-        return new StatusResponse(service.submit(id));
-    }
+    public ApplicationDto submit(@PathVariable Long id) { return service.submit(id); }
 
     @PostMapping("/{id}/approve")
     @PreAuthorize("hasRole('ADMIN')")
-    public StatusResponse approve(@PathVariable Long id) {
-        return new StatusResponse(service.approve(id));
-    }
+    public ApplicationDto approve(@PathVariable Long id) { return service.approve(id); }
 
     @PostMapping("/{id}/return")
     @PreAuthorize("hasRole('ADMIN')")
-    public StatusResponse returnForRevision(@PathVariable Long id,
-                                            @jakarta.validation.Valid @RequestBody ReturnRequest request) {
-        return new StatusResponse(service.returnForRevision(id, request.comment()));
+    public ApplicationDto returnForRevision(@PathVariable Long id, @Valid @RequestBody ReturnRequest request) {
+        return service.returnForRevision(id, request.comment());
     }
 }

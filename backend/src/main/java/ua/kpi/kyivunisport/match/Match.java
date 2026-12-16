@@ -65,6 +65,15 @@ public class Match {
         status = MatchStatus.LOCKED;
     }
 
+    /** CON-03: виправлення затвердженого протоколу (лише організатор, з записом в аудит у сервісі). */
+    public void reopenForCorrection() {
+        if (status != MatchStatus.LOCKED) {
+            throw new IllegalStateException("Виправляти можна лише затверджений протокол");
+        }
+        status = MatchStatus.CORRECTED;
+        sets.clear();
+    }
+
     public boolean isLocked() { return status == MatchStatus.LOCKED; }
 
     private void requireEditable() {

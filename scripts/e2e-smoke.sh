@@ -64,4 +64,10 @@ curl -sS -f "$BASE/api/public/standings/$TID" | tee "$TMP/table.json" | jq -c '.
 echo "8. Експорт PDF"
 curl -sS -f -o "$TMP/standings.pdf" "$BASE/api/public/reports/standings/$TID"
 [ "$(head -c 4 "$TMP/standings.pdf")" = "%PDF" ] && echo "   PDF сформовано ✔"
+echo "9. Додатковий матч без протоколу (для демонстрації екрана судді в інтерфейсі)"
+MID2=$(post "$ADMIN" /api/matches "{\"tournamentId\":$TID,\"stage\":\"GROUP\",\"homeTeamId\":$B2,\"awayTeamId\":$A,\"venueId\":$VID,\"startsAt\":\"2027-03-12T10:00:00\"}" | jq -r .id)
+echo
 echo "ГОТОВО: наскрізний сценарій пройдено"
+echo "Турнір: $TID | матч із затвердженим протоколом: $MID | вільний матч для екрана судді: $MID2"
+echo "Суддя для входу в інтерфейс: ref$S@test.local / password123"
+echo "Тренер: coach$S@test.local / password123"

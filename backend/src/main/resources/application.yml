@@ -7,14 +7,24 @@ spring:
     password: kyiviunisport
   jpa:
     hibernate:
-      ddl-auto: update   # TODO (Спринт 1): замінити на міграції Flyway
+      ddl-auto: update
     open-in-view: false
     properties:
       hibernate:
         jdbc:
           time_zone: Europe/Kyiv
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=60s
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
 server:
   port: 8080
+  compression:
+    enabled: true
 management:
   endpoints:
     web:
@@ -24,3 +34,7 @@ app:
   jwt:
     secret: dev-only-secret-change-me-dev-only-secret-change-me
     expiration-minutes: 120
+  upload-dir: ./uploads
+  admin:
+    email: admin@kyivunisport.local
+    password: ${APP_ADMIN_PASSWORD:admin12345}

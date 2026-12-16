@@ -1,0 +1,13 @@
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+# IDE
+.idea/
+.vscode/
+*.iml
+# Secrets and local config
+.env
+*.log
+.DS_Store
+frontend/coverage/

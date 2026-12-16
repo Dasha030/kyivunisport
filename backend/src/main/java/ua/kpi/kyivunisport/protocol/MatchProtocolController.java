@@ -1,16 +1,14 @@
 package ua.kpi.kyivunisport.protocol;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ua.kpi.kyivunisport.match.MatchDto;
 
 @RestController
 @RequestMapping("/api/matches/{matchId}")
 public class MatchProtocolController {
-    public record SetRequest(@Min(0) int homePoints, @Min(0) int awayPoints) {}
-
     private final MatchProtocolService service;
 
     public MatchProtocolController(MatchProtocolService service) { this.service = service; }
@@ -25,5 +23,12 @@ public class MatchProtocolController {
     @PreAuthorize("hasRole('REFEREE')")
     public MatchDto approve(@PathVariable Long matchId) {
         return service.approve(matchId);
+    }
+
+    @PostMapping("/protocol/correct")
+    @PreAuthorize("hasRole('ADMIN')")
+    public MatchDto correct(@PathVariable Long matchId, @Valid @RequestBody CorrectionRequest request,
+                            Authentication authentication) {
+        return service.correct(matchId, authentication.getName(), request.reason(), request.sets());
     }
 }

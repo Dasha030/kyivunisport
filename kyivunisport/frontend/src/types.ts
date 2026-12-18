@@ -73,3 +73,50 @@ export interface NewMatch {
   venueId: number;
   startsAt: string;
 }
+
+export type ApplicationStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'RETURNED';
+
+export interface Application {
+  id: number;
+  teamId: number;
+  teamName: string;
+  tournamentId: number;
+  status: ApplicationStatus;
+  moderatorComment: string | null;
+}
+
+export interface Player {
+  id: number;
+  fullName: string;
+  faculty: string | null;
+  studentCardNo: string;
+  shirtNumber: number;
+  playingPosition: string | null;
+  hasStudentCardScan: boolean;
+  hasMedicalCertificate: boolean;
+  medicalCleared: boolean;
+}
+
+export interface NewPlayer {
+  fullName: string;
+  faculty: string;
+  studentCardNo: string;
+  shirtNumber: number;
+  playingPosition: string;
+}
+
+export interface AuditEntry {
+  id: number;
+  actor: string;
+  action: string;
+  entityType: string | null;
+  entityId: number | null;
+  details: string | null;
+  createdAt: string;
+}
+
+export interface UserAccount {
+  id: number;
+  email: string;
+  role: Role;
+}

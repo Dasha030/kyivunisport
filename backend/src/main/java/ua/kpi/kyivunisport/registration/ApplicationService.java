@@ -38,6 +38,11 @@ public class ApplicationService {
     }
 
     @Transactional(readOnly = true)
+    public List<ApplicationDto> listForTeam(Long teamId) {
+        return applications.findByTeamId(teamId).stream().map(ApplicationDto::from).toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<ApplicationDto> list() {
         return applications.findAll().stream().map(ApplicationDto::from).toList();
     }

@@ -11,7 +11,9 @@ export default function SchedulePage() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetchMatches(filters).then(setMatches).catch(() => setError(true));
+    fetchMatches(filters)
+      .then((list) => setMatches(list.map((m) => ({ ...m, sets: m.sets ?? [] }))))
+      .catch(() => setError(true));
   }, [filters]);
 
   const update = (patch: Partial<MatchFilters>) => setFilters((prev) => ({ ...prev, ...patch }));

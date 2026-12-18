@@ -153,4 +153,26 @@ class AuthSecurityApiTest extends ApiTestSupport {
         mvc.perform(post("/api/tournaments/999999/standings/recalculate").header("Authorization", referee))
                 .andExpect(status().isUnprocessableEntity());
     }
+
+    @Test
+    void auditLogIsVisibleOnlyToAdmin() throws Exception {
+        String coach = bearer("coach-audit@test.local", Role.COACH);
+        String admin = bearer("admin-audit@test.local", Role.ADMIN);
+        mvc.perform(get("/api/audit").header("Authorization", coach)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/audit")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/audit").header("Authorization", admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void applicationsByTeamAreForCoachAndAdminOnly() throws Exception {
+        String coach = bearer("coach-byteam@test.local", Role.COACH);
+        String referee = bearer("ref-byteam@test.local", Role.REFEREE);
+        mvc.perform(get("/api/applications/by-team/1").header("Authorization", referee))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/applications/by-team/1").header("Authorization", coach))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
 }

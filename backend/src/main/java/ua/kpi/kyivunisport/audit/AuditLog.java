@@ -33,4 +33,8 @@ public class AuditLog {
     public Long getId() { return id; }
     public String getActor() { return actor; }
     public String getAction() { return action; }
+    public String getEntityType() { return entityType; }
+    public Long getEntityId() { return entityId; }
+    public String getDetails() { return details; }
+    public Instant getCreatedAt() { return createdAt; }
 }

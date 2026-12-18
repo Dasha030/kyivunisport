@@ -21,17 +21,21 @@ public class ApplicationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('COACH','ADMIN')")
     public ApplicationDto create(@Valid @RequestBody CreateApplicationRequest request) {
         return service.create(request);
     }
+
+    @GetMapping("/by-team/{teamId}")
+    @PreAuthorize("hasAnyRole('COACH','ADMIN')")
+    public List<ApplicationDto> byTeam(@PathVariable Long teamId) { return service.listForTeam(teamId); }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public List<ApplicationDto> list() { return service.list(); }
 
     @PostMapping("/{id}/submit")
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('COACH','ADMIN')")
     public ApplicationDto submit(@PathVariable Long id) { return service.submit(id); }
 
     @PostMapping("/{id}/approve")

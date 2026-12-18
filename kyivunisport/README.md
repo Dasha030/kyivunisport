@@ -5,6 +5,15 @@
 
 Документи попередніх лабораторних: специфікація вимог (ЛР1), архітектура (ЛР2), план у Jira (ЛР3).
 
+## Інтерфейс за ролями
+
+| Роль | Що доступно на сайті |
+|---|---|
+| Гість | турнірна таблиця з експортом у PDF, розклад і результати з фільтрами |
+| Тренер | «Команди й заявки»: команда, склад, скани й довідки, створення та подання заявки |
+| Суддя-секретар | «Протокол»: додавання матчів у розклад, внесення партій, затвердження протоколу, перерахунок таблиці |
+| Організатор | «Адміністрування»: заявки команд (допуск гравців, схвалення, повернення), турніри, зали, користувачі, виправлення протоколів, журнал аудиту; також «Команди й заявки» замість тренера |
+
 ## Можливості
 
 - Вхід за e-mail і паролем, ролі: організатор, тренер, суддя, гравець; гості мають публічний доступ.
@@ -83,7 +92,7 @@ cd frontend && npm install && npm run dev # 3) фронтенд на :5173, /api
 | Інтеграційний | наскрізний сценарій модулів на реальному контексті Spring | `cd backend && mvn verify` |
 | Покриття бекенду | JaCoCo: `backend/target/site/jacoco/index.html` | `cd backend && mvn verify` |
 | Тести фронтенду (Vitest) | API-клієнт, сторінки, розмежування ролей у меню; покриття у `frontend/coverage` | `cd frontend && npm run test:coverage` |
-| Системний (HTTP) | той самий сценарій через REST на запущеному стенді | `bash scripts/e2e-smoke.sh` (curl, jq) |
+| Системний (HTTP) | той самий сценарій через REST на запущеному стенді | Windows: `.\scripts\e2e-smoke.ps1`; Linux/macOS: `bash scripts/e2e-smoke.sh` (curl, jq) |
 | Postman | запити з автоматичними перевірками статусу й JSON | `docs/postman/KyivUniSport.postman_collection.json` |
 | Навантажувальний (k6) | NFR-01: 500 користувачів, p95 ≤ 250 мс | `k6 run docs/load/standings.js` |
 
@@ -98,12 +107,16 @@ CI (`.github/workflows/ci.yml`) на кожен push і PR виконує `mvn v
 | `POST /api/users` | ADMIN | створити користувача з роллю |
 | `GET /api/public/tournaments`, `POST /api/tournaments` | публічно / ADMIN | турніри (FR-02) |
 | `GET/POST /api/public/venues`, `POST /api/venues` | публічно / ADMIN | довідник залів |
-| `POST /api/teams`, `POST /api/teams/{id}/players` | COACH | команди й картки гравців (FR-03, FR-04) |
-| `POST /api/players/{id}/documents` | COACH | завантаження скану квитка й медичної довідки |
+| `POST /api/teams`, `POST /api/teams/{id}/players` | COACH, ADMIN | команди й картки гравців (FR-03, FR-04) |
+| `POST /api/players/{id}/documents` | COACH, ADMIN | завантаження скану квитка й медичної довідки |
 | `POST /api/players/{id}/medical-clearance` | ADMIN | підтвердження медичного допуску |
-| `POST /api/applications`, `/{id}/submit` | COACH | створення й подання заявки (FR-03) |
+| `POST /api/applications`, `/{id}/submit` | COACH, ADMIN | створення й подання заявки (FR-03) |
 | `POST /api/applications/{id}/approve`, `/return` | ADMIN | модерація заявки (FR-05) |
-| `POST /api/matches` | ADMIN | призначити матч із перевіркою залу (FR-06) |
+| `POST /api/matches` | ADMIN, REFEREE | призначити матч із перевіркою залу (FR-06) |
+| `GET /api/public/tournaments/{id}/teams` | публічно | команди зі схваленою заявкою (для розкладу) |
+| `POST /api/tournaments/{id}/standings/recalculate` | ADMIN, REFEREE | повний перерахунок таблиці з усіх затверджених матчів |
+| `GET /api/applications`, `GET /api/applications/by-team/{id}` | ADMIN / COACH, ADMIN | перегляд заявок |
+| `GET /api/audit` | ADMIN | журнал аудиту виправлень (CON-03) |
 | `GET /api/public/matches?tournamentId&stage&university&from&to` | публічно | розклад із фільтрами (FR-09) |
 | `POST /api/matches/{id}/sets`, `/protocol/approve` | REFEREE | протокол (FR-07) |
 | `POST /api/matches/{id}/protocol/correct` | ADMIN | виправлення протоколу з аудитом (CON-03) |

@@ -43,7 +43,7 @@ export default function ProtocolPage() {
 
   const reload = useCallback(async (id: number) => {
     const [matchList, teamList] = await Promise.all([fetchMatches({ tournamentId: id }), fetchApprovedTeams(id)]);
-    setMatches(matchList);
+    setMatches(matchList.map((m) => ({ ...m, sets: m.sets ?? [] })));
     setTeams(teamList);
     return matchList;
   }, []);

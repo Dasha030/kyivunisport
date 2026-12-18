@@ -32,13 +32,13 @@ public class TeamController {
 
     @PostMapping("/api/teams/{teamId}/players")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('COACH','ADMIN')")
     public PlayerDto addPlayer(@PathVariable Long teamId, @Valid @RequestBody CreatePlayerRequest request) {
         return service.addPlayer(teamId, request);
     }
 
     @PostMapping(value = "/api/players/{playerId}/documents", consumes = "multipart/form-data")
-    @PreAuthorize("hasRole('COACH')")
+    @PreAuthorize("hasAnyRole('COACH','ADMIN')")
     public PlayerDto uploadDocuments(@PathVariable Long playerId,
                                      @RequestParam(value = "studentCard", required = false) MultipartFile studentCard,
                                      @RequestParam(value = "medicalCertificate", required = false) MultipartFile medical) {
